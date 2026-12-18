@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RippleOps — Zero-UI Business Digital Twin</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="top-header glass-panel">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="pulse-dot"></span>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="brand-name">RippleOps</h1>
+            <span class="live-badge">LIVE TWIN</span>
+          </div>
+          <p class="brand-sub">Zero-UI Domino-Effect Simulator</p>
+        </div>
+      </div>
+
+      <div class="view-toggle" role="tablist" aria-label="View Mode">
+        <button
+          id="btn-view-graph"
+          class="view-toggle-btn active"
+          role="tab"
+          aria-selected="true"
+          type="button"
+        >
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="5" cy="12" r="2.5"></circle>
+            <circle cx="12" cy="6" r="2.5"></circle>
+            <circle cx="19" cy="12" r="2.5"></circle>
+            <circle cx="12" cy="18" r="2.5"></circle>
+            <path d="M7 10.5L10 7.5M14 7.5L17 10.5M17 13.5L14 16.5M10 16.5L7 13.5"></path>
+          </svg>
+          RippleOps Graph View
+        </button>
+        <button
+          id="btn-view-legacy"
+          class="view-toggle-btn"
+          role="tab"
+          aria-selected="false"
+          type="button"
+        >
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <path d="M3 10h18M9 4v16M15 10v10"></path>
+          </svg>
+          Legacy Spreadsheet Chaos View
+        </button>
+      </div>
+
+      <div class="header-right">
+        <div class="kpi-strip" aria-label="Blast Radius KPIs">
+          <div class="kpi-pill" id="kpi-revenue-pill" data-severity="healthy">
+            <span class="kpi-label">Revenue at Risk</span>
+            <span class="kpi-value" id="kpi-revenue">₹0</span>
+          </div>
+          <div class="kpi-pill" id="kpi-vip-pill" data-severity="healthy">
+            <span class="kpi-label">VIP Orders Impacted</span>
+            <span class="kpi-value" id="kpi-vip">0</span>
+          </div>
+          <div class="kpi-pill" id="kpi-stockout-pill" data-severity="healthy">
+            <span class="kpi-label">Hours Until Stockout</span>
+            <span class="kpi-value" id="kpi-stockout">72h+</span>
+          </div>
+        </div>
+
+        <button id="btn-reset-demo" class="reset-btn" type="button" title="Restore clean baseline state">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          Reset Demo
+        </button>
+      </div>
+    </header>
+
+    <!-- RippleOps Graph View -->
+    <main id="rippleops-view" class="dashboard-grid">
+      <!-- Left Panel: Chaos Inbox -->
+      <section class="panel glass-panel left-panel" aria-label="Chaos Inbox">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Chaos Inbox</h2>
+            <p class="panel-subtitle">Zero-Form WhatsApp / SMS / Voice Ingestion</p>
+          </div>
+          <span class="chip-tag">AUTO-PARSE</span>
+        </div>
+
+        <div class="inbox-composer">
+          <div class="textarea-wrap">
+            <textarea
+              id="chaos-input"
+              rows="3"
+              placeholder="Paste WhatsApp msg, call note, or supplier alert... e.g. 'Supplier A truck delayed 2 days, SKU-104 down to 8 units, Ramesh absent today'"
+              aria-label="Operational update input"
+            ></textarea>
+            <button
+              id="btn-voice"
+              class="voice-btn"
+              type="button"
+              title="Speak operational update"
+              aria-label="Voice input"
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+                <path d="M5 10a7 7 0 0 0 14 0"></path>
+                <line x1="12" y1="17" x2="12" y2="21"></line>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+              </svg>
+              <span class="voice-ring" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div id="voice-status" class="voice-status" role="status" aria-live="polite"></div>
+
+          <div class="sample-chips" aria-label="Quick-fill sample messages">
+            <button
+              type="button"
+              class="sample-chip"
+              data-sample="Supplier A truck delayed 2 days, SKU-104 down to 8 units, Ramesh absent today"
+            >
+              <span class="chip-dot red"></span>
+              Supplier A truck delayed 2 days, SKU-104 down to 8 units, Ramesh absent today
+            </button>
+            <button
+              type="button"
+              class="sample-chip"
+              data-sample="Sharma Traders urgent order for 25 units of SKU-104, 2 delivery staff on leave"
+            >
+              <span class="chip-dot amber"></span>
+              Sharma Traders urgent order for 25 units of SKU-104, 2 delivery staff on leave
+            </button>
+            <button
+              type="button"
+              class="sample-chip"
+              data-sample="Branch B received 40 spare units of SKU-104, rain cleared on highway"
+            >
+              <span class="chip-dot green"></span>
+              Branch B received 40 spare units of SKU-104, rain cleared on highway
+            </button>
+          </div>
+
+          <button id="btn-sync-chaos" class="primary-btn sync-btn" type="button">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+            </svg>
+            Sync Chaos
+          </button>
+        </div>
+
+        <div class="log-section">
+          <div class="log-header">
+            <h3>Parsed Entity Log</h3>
+            <span id="log-count" class="count-pill">0 events</span>
+          </div>
+          <div id="entity-log-list" class="entity-log-list" aria-live="polite">
+            <div class="empty-log">Waiting for operational updates. Paste a message or click a sample chip above.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Center Stage: Interactive Domino-Effect Node Graph -->
+      <section class="panel glass-panel center-panel" aria-label="Domino-Effect Node Graph">
+        <div class="panel-header center-header">
+          <div>
+            <h2 class="panel-title">Domino-Effect Dependency Twin</h2>
+            <p class="panel-subtitle">Click any node to inject a manual disruption · Drag Time-Travel to project cascade</p>
+          </div>
+          <div class="legend-pills">
+            <span class="legend-item"><i class="dot healthy"></i>Healthy</span>
+            <span class="legend-item"><i class="dot warning"></i>Warning</span>
+            <span class="legend-item"><i class="dot critical"></i>Critical</span>
+          </div>
+        </div>
+
+        <div class="graph-stage" id="graph-stage">
+          <svg id="graph-connectors" class="graph-connectors" aria-hidden="true"></svg>
+
+          <div class="nodes-grid" id="nodes-grid">
+            <!-- Node 1: Supply Chain -->
+            <article class="twin-node" id="node-supply" data-node="supply" data-severity="healthy" tabindex="0" role="button" aria-label="Supply Chain Node">
+              <div class="node-top">
+                <span class="node-step">01 · UPSTREAM</span>
+                <span class="status-badge" id="badge-supply">Healthy</span>
+              </div>
+              <h3 class="node-title">Supply Chain</h3>
+              <div class="node-metric" id="metric-supply">Supplier A · On-Time</div>
+              <div class="node-sub" id="sub-supply">ETA 12h · Branch B: 40 spare</div>
+            </article>
+
+            <!-- Node 2: Inventory -->
+            <article class="twin-node" id="node-inventory" data-node="inventory" data-severity="healthy" tabindex="0" role="button" aria-label="Inventory Node">
+              <div class="node-top">
+                <span class="node-step">02 · STOCK</span>
+                <span class="status-badge" id="badge-inventory">Healthy</span>
+              </div>
+              <h3 class="node-title">Inventory</h3>
+              <div class="node-metric" id="metric-inventory">SKU-104: 42 units</div>
+              <div class="node-sub" id="sub-inventory">Safety floor: 20 · Burn: 0.5/hr</div>
+            </article>
+
+            <!-- Node 3: Workforce / Attendance -->
+            <article class="twin-node" id="node-workforce" data-node="workforce" data-severity="healthy" tabindex="0" role="button" aria-label="Workforce Attendance Node">
+              <div class="node-top">
+                <span class="node-step">03 · OPS CREW</span>
+                <span class="status-badge" id="badge-workforce">Healthy</span>
+              </div>
+              <h3 class="node-title">Workforce / Attendance</h3>
+              <div class="node-metric" id="metric-workforce">10 / 10 Active</div>
+              <div class="node-sub" id="sub-workforce">100% capacity · Dispatch ready</div>
+            </article>
+
+            <!-- Node 4: VIP Orders / CRM -->
+            <article class="twin-node" id="node-crm" data-node="crm" data-severity="healthy" tabindex="0" role="button" aria-label="VIP Orders CRM Node">
+              <div class="node-top">
+                <span class="node-step">04 · DEMAND</span>
+                <span class="status-badge" id="badge-crm">Healthy</span>
+              </div>
+              <h3 class="node-title">VIP Orders / CRM</h3>
+              <div class="node-metric" id="metric-crm">0 / 4 Orders At Risk</div>
+              <div class="node-sub" id="sub-crm">18 units committed · SLA clear</div>
+            </article>
+
+            <!-- Node 5: Revenue Impact -->
+            <article class="twin-node" id="node-revenue" data-node="revenue" data-severity="healthy" tabindex="0" role="button" aria-label="Revenue Impact Node">
+              <div class="node-top">
+                <span class="node-step">05 · BLAST RADIUS</span>
+                <span class="status-badge" id="badge-revenue">Healthy</span>
+              </div>
+              <h3 class="node-title">Revenue Impact</h3>
+              <div class="node-metric" id="metric-revenue">₹0 at risk</div>
+              <div class="node-sub" id="sub-revenue">Zero SLA penalty exposure</div>
+            </article>
+          </div>
+
+          <!-- Inline Node Control Drawer -->
+          <div id="node-drawer" class="node-drawer hidden" role="dialog" aria-label="Simulate Node Disruption">
+            <div class="drawer-header">
+              <div>
+                <span class="drawer-eyebrow" id="drawer-eyebrow">MANUAL SIMULATION</span>
+                <h4 class="drawer-title" id="drawer-title">Node Controls</h4>
+              </div>
+              <button id="btn-close-drawer" class="icon-close-btn" type="button" aria-label="Close control drawer">✕</button>
+            </div>
+            <p class="drawer-desc" id="drawer-desc"></p>
+            <div class="drawer-actions" id="drawer-actions"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Time-Travel Slider -->
+        <div class="time-travel-bar">
+          <div class="time-travel-head">
+            <div class="time-label-group">
+              <span class="time-title">Time-Travel Horizon</span>
+              <span class="time-horizon-pill" id="horizon-badge">NOW (T+0h)</span>
+            </div>
+            <span class="time-hint" id="horizon-impact-hint">Real-time operational snapshot</span>
+          </div>
+          <div class="slider-wrap">
+            <input
+              type="range"
+              id="time-slider"
+              min="0"
+              max="3"
+              step="1"
+              value="0"
+              aria-label="Time-Travel Horizon"
+            />
+            <div class="slider-ticks" role="group" aria-label="Time snap points">
+              <button type="button" class="tick-btn active" data-step="0">Now</button>
+              <button type="button" class="tick-btn" data-step="1">+24h</button>
+              <button type="button" class="tick-btn" data-step="2">+48h</button>
+              <button type="button" class="tick-btn" data-step="3">+72h</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Recommended Fix & Blindspot Radar -->
+      <section class="panel glass-panel right-panel" aria-label="Mitigation and Blindspot Radar">
+        <div class="fix-card" id="fix-card" data-state="nominal">
+          <div class="panel-header compact">
+            <div>
+              <h2 class="panel-title">Recommended Fix</h2>
+              <p class="panel-subtitle">Highest-ROI One-Click Mitigation</p>
+            </div>
+            <span class="fix-status-tag" id="fix-tag">NOMINAL</span>
+          </div>
+
+          <div class="fix-body">
+            <p class="fix-headline" id="fix-headline">Operations balanced — no cascade risk detected.</p>
+            <p class="fix-detail" id="fix-detail">Trigger a Chaos Inbox message, click any node, or drag Time-Travel forward to simulate a domino failure.</p>
+            <div class="fix-metrics-row" id="fix-metrics-row">
+              <span class="fix-impact-pill" id="fix-savings">Protected: ₹0</span>
+              <span class="fix-eta-pill" id="fix-eta">Exec time: Instant</span>
+            </div>
+            <button id="btn-apply-fix" class="primary-btn apply-fix-btn" type="button" disabled>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              Apply Fix
+            </button>
+          </div>
+
+          <div id="whatsapp-draft-box" class="whatsapp-draft hidden">
+            <div class="wa-header">
+              <span class="wa-badge">Auto-Drafted WhatsApp Update</span>
+              <button id="btn-copy-wa" class="copy-btn" type="button">Copy Message</button>
+            </div>
+            <p class="wa-text" id="wa-draft-text"></p>
+          </div>
+        </div>
+
+        <div class="radar-section">
+          <div class="panel-header compact">
+            <div>
+              <h2 class="panel-title">Blindspot Radar</h2>
+              <p class="panel-subtitle">Silent Operational Drift</p>
+            </div>
+            <span class="radar-ping" aria-hidden="true"></span>
+          </div>
+
+          <div class="radar-cards">
+            <article class="radar-card" data-focus-node="supply">
+              <div class="radar-meta">
+                <span class="radar-dept supply">SUPPLY DRIFT</span>
+                <span class="radar-trend">+158% lead time</span>
+              </div>
+              <p>Supplier A lead time crept from <strong>1.2d → 3.1d</strong> over the last 30 days.</p>
+            </article>
+
+            <article class="radar-card" data-focus-node="workforce">
+              <div class="radar-meta">
+                <span class="radar-dept workforce">ATTENDANCE PATTERN</span>
+                <span class="radar-trend">Friday spike</span>
+              </div>
+              <p>Dispatch delays spike <strong>41% every Friday</strong> when morning attendance drops below 80%.</p>
+            </article>
+
+            <article class="radar-card" data-focus-node="inventory">
+              <div class="radar-meta">
+                <span class="radar-dept inventory">THRESHOLD LAG</span>
+                <span class="radar-trend">SKU-104 mismatch</span>
+              </div>
+              <p>SKU-104 safety stock threshold is <strong>outdated</strong> for current VIP order velocity.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Legacy Spreadsheet Chaos View -->
+    <main id="legacy-view" class="legacy-view hidden" aria-label="Legacy Spreadsheet Chaos View">
+      <div class="legacy-banner">
+        <div class="legacy-banner-left">
+          <span class="legacy-warning-icon">⚠️</span>
+          <div>
+            <strong>This is how SMEs operate today:</strong> 4 disconnected spreadsheets, stale WhatsApp updates, broken VLOOKUPs, and silent domino failures discovered only after VIP orders miss dispatch.
+          </div>
+        </div>
+        <button id="btn-back-to-twin" class="legacy-cta-btn" type="button">Switch to RippleOps Twin →</button>
+      </div>
+
+      <div class="spreadsheets-grid">
+        <!-- Sheet 1: Inventory_Master_FINAL_v4.xlsx -->
+        <section class="excel-window">
+          <div class="excel-titlebar">
+            <span class="excel-icon">X</span>
+            <span>Inventory_Master_FINAL_v4_NEW.xlsx — Sheet1</span>
+            <span class="excel-err-count">2 Errors</span>
+          </div>
+          <div class="excel-formula-bar">
+            <span class="cell-ref">D4</span>
+            <span class="fx-label">fx</span>
+            <code>=VLOOKUP(A4,'[Supply_2025.xlsx]Sheet2'!$A$2:$E$99,4,FALSE)</code>
+          </div>
+          <div class="excel-table-wrap">
+            <table class="excel-table">
+              <thead>
+                <tr>
+                  <th></th><th>A (SKU)</th><th>B (Item)</th><th>C (Qty)</th><th>D (Inbound)</th><th>E (Status)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="row-num">1</td><td>SKU-101</td><td>Valve Assembly</td><td>114</td><td>20</td><td>OK</td>
+                </tr>
+                <tr class="row-conflict">
+                  <td class="row-num">2</td><td>SKU-104</td><td>Servo Unit Pro</td><td class="excel-warn">42? (check WA)</td><td class="excel-err">#REF!</td><td class="excel-err">ERR: STALE</td>
+                </tr>
+                <tr>
+                  <td class="row-num">3</td><td>SKU-108</td><td>Thermal Relay</td><td>9</td><td>0</td><td class="excel-warn">REORDER??</td>
+                </tr>
+                <tr>
+                  <td class="row-num">4</td><td>SKU-112</td><td>Brass Flange</td><td>64</td><td class="excel-err">#N/A</td><td>Pending</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="excel-footer-tabs">
+            <span class="sheet-tab active">Stock_Dec</span>
+            <span class="sheet-tab">Stock_Nov_OLD</span>
+            <span class="sheet-tab">Copy of Stock</span>
+          </div>
+        </section>
+
+        <!-- Sheet 2: Attendance_Register_Dec.xlsx -->
+        <section class="excel-window">
+          <div class="excel-titlebar">
+            <span class="excel-icon">X</span>
+            <span>HR_Attendance_Register_Dec.xlsx — Daily</span>
+            <span class="excel-err-count">Manual Edits</span>
+          </div>
+          <div class="excel-formula-bar">
+            <span class="cell-ref">C3</span>
+            <span class="fx-label">fx</span>
+            <code>="Absent (told supervisor on phone)"</code>
+          </div>
+          <div class="excel-table-wrap">
+            <table class="excel-table">
+              <thead>
+                <tr>
+                  <th></th><th>A (Staff)</th><th>B (Role)</th><th>C (Today)</th><th>D (Shift)</th><th>E (Backup)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="row-num">1</td><td>Amit K.</td><td>Warehouse</td><td>Present</td><td>Morning</td><td>—</td>
+                </tr>
+                <tr class="row-conflict">
+                  <td class="row-num">2</td><td>Ramesh P.</td><td>Lead Dispatch</td><td class="excel-err">?? Unmarked</td><td>Morning</td><td class="excel-err">#VALUE!</td>
+                </tr>
+                <tr>
+                  <td class="row-num">3</td><td>Suresh M.</td><td>Driver</td><td class="excel-warn">On Leave?</td><td>Full Day</td><td class="excel-warn">Not updated</td>
+                </tr>
+                <tr>
+                  <td class="row-num">4</td><td>Vikram S.</td><td>Driver</td><td>Present</td><td>Afternoon</td><td>—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="excel-footer-tabs">
+            <span class="sheet-tab active">Dec_Week3</span>
+            <span class="sheet-tab">Leave_Requests_WA</span>
+          </div>
+        </section>
+
+        <!-- Sheet 3: CRM_Orders_VIP_Tracking.xlsx -->
+        <section class="excel-window">
+          <div class="excel-titlebar">
+            <span class="excel-icon">X</span>
+            <span>CRM_VIP_Orders_2026_SHARED.xlsx — Orders</span>
+            <span class="excel-err-count">Conflicted Copy</span>
+          </div>
+          <div class="excel-formula-bar">
+            <span class="cell-ref">E2</span>
+            <span class="fx-label">fx</span>
+            <code>=IF(D2&gt;0,"Confirmed","Check Warehouse")</code>
+          </div>
+          <div class="excel-table-wrap">
+            <table class="excel-table">
+              <thead>
+                <tr>
+                  <th></th><th>A (Client)</th><th>B (SKU)</th><th>C (Qty)</th><th>D (Promise)</th><th>E (Dispatch)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-conflict">
+                  <td class="row-num">1</td><td>Sharma Traders</td><td>SKU-104</td><td class="excel-warn">25 (urgent?)</td><td>Today 6 PM</td><td class="excel-err">MISMATCH</td>
+                </tr>
+                <tr>
+                  <td class="row-num">2</td><td>Apex Infra</td><td>SKU-104</td><td>18</td><td>Tomorrow</td><td class="excel-warn">No stock link</td>
+                </tr>
+                <tr>
+                  <td class="row-num">3</td><td>Metro Build</td><td>SKU-101</td><td>30</td><td>Fri 11 AM</td><td>Scheduled</td>
+                </tr>
+                <tr>
+                  <td class="row-num">4</td><td>Kiran Tools</td><td>SKU-112</td><td>12</td><td class="excel-err">#NAME?</td><td>Hold</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="excel-footer-tabs">
+            <span class="sheet-tab active">VIP_Active</span>
+            <span class="sheet-tab">Sales_WhatsApp_Notes</span>
+          </div>
+        </section>
+
+        <!-- Sheet 4: Supply_Chain_Vendor_Log.xlsx -->
+        <section class="excel-window">
+          <div class="excel-titlebar">
+            <span class="excel-icon">X</span>
+            <span>Vendor_Inbound_Log_v2.xlsx — Transit</span>
+            <span class="excel-err-count">Out of Sync</span>
+          </div>
+          <div class="excel-formula-bar">
+            <span class="cell-ref">D2</span>
+            <span class="fx-label">fx</span>
+            <code>=B2+1.2  // Hardcoded old 2024 lead time</code>
+          </div>
+          <div class="excel-table-wrap">
+            <table class="excel-table">
+              <thead>
+                <tr>
+                  <th></th><th>A (Vendor)</th><th>B (Route)</th><th>C (Units)</th><th>D (ETA)</th><th>E (Notes)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-conflict">
+                  <td class="row-num">1</td><td>Supplier A</td><td>NH-48</td><td>60 (SKU-104)</td><td class="excel-err">Yesterday?!</td><td class="excel-err">Driver unreachable</td>
+                </tr>
+                <tr>
+                  <td class="row-num">2</td><td>Branch B</td><td>Internal</td><td>40 (SKU-104)</td><td class="excel-warn">Unverified</td><td>Call Branch Mgr</td>
+                </tr>
+                <tr>
+                  <td class="row-num">3</td><td>Supplier C</td><td>NH-19</td><td>100 (SKU-101)</td><td>On Time</td><td>Cleared</td>
+                </tr>
+                <tr>
+                  <td class="row-num">4</td><td>TransCo</td><td>Local</td><td>—</td><td class="excel-err">#DIV/0!</td><td>Invoice missing</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="excel-footer-tabs">
+            <span class="sheet-tab active">Inbound_Log</span>
+            <span class="sheet-tab">Toll_Receipts</span>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
